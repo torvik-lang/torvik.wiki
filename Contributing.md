@@ -27,6 +27,28 @@ See the full [CONTRIBUTING.md](https://github.com/torvik-lang/torvik/blob/main/C
 
 ---
 
+## Recognition
+
+All contributors are thanked in:
+
+- The README Contributors section
+- Release notes
+- Project documentation
+
+Significant contributors may also be highlighted on GitHub Sponsors / Patreon.
+
+---
+
+## Questions?
+
+- Open a Discussion
+- Ask in an Issue
+- Reach out via the community channels (link in README)
+
+We appreciate every contribution — big or small — that helps make Torvik better!
+
+---
+
 ## What's Next?
 
 - Have any questions? See our [FAQ's](FAQ).  

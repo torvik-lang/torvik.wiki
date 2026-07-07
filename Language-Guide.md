@@ -1,6 +1,8 @@
-# Torvik Language Guide (v1.0)
+# Torvik Language Guide (v1.1)
 
-This guide covers everything implemented in **Torvik v1.0**. For planned features, see the [Roadmap](Roadmap).
+This guide covers everything implemented in **Torvik v1.1**. For planned features, see the [Roadmap](Roadmap).
+
+Torvik is a self-hosting, compiled, general-purpose language with a Norse-inspired keyword set. It compiles to native binaries through LLVM (emitting LLVM IR that is linked with `clang`), so there's no virtual machine and no garbage collector. It runs on **Linux and Windows** (both x86-64). macOS is not yet supported (official builds are planned for v1.2.0).
 
 ## Table of Contents
 
@@ -9,12 +11,17 @@ This guide covers everything implemented in **Torvik v1.0**. For planned feature
 - [Variables](#variables)
 - [Types](#types)
 - [Operators](#operators)
-- [Printing](#printing)
+- [Printing and Interpolation](#printing-and-interpolation)
 - [Conditionals](#conditionals)
+- [Ternary](#ternary)
+- [Guard](#guard)
 - [Loops](#loops)
 - [Functions](#functions)
 - [Collections](#collections)
+- [Pipelines and Membership](#pipelines-and-membership)
+- [Strings](#strings)
 - [Memory Model](#memory-model)
+- [Next Steps](#next-steps)
 
 ---
 
@@ -26,159 +33,287 @@ df main() -> void {
 }
 ```
 
-Every program needs a `main` function. Compile with `torvc` or use `rune run`.
+Every program needs a `main` function that returns `void`. Compile a single file with `torvc`, or use `rune` to manage a project:
+
+```sh
+torvc hello.tv -o hello      # compile directly
+rune run                     # build and run the current project
+```
 
 ---
 
-## Comments 
+## Comments
 
-```
+```tv
 // Line comments start with //
 set x: i64 = 42;  // trailing comment
+
+#- Block comments use #- ... -#
+   and can span multiple lines.
+   They also nest, so you can #- comment out -# a block
+   that already contains a comment. -#
 ```
-Block comments are not yet supported in v1.0.
 
 ---
 
-## Variables 
+## Variables
 
-- `set` → mutable variable
-- `fixed` → immutable binding
+Torvik has two ways to bind a value, and both require a type annotation:
 
-```
-set count: i64 = 0;           // can be changed
+- `set` → a **mutable** variable (can be reassigned)
+- `fixed` → an **immutable** binding (cannot be reassigned)
+
+```tv
+set count: i64 = 0;           // can change
 fixed name: str = "Freya";    // cannot be reassigned
 
 count += 1;
 ```
-Type annotations are **always required**.
+
+Redeclaring a name with a **different type** in the same function is a clean compile error, not silent corruption.
 
 ---
 
-## Types 
+## Types
 
-**Integers:** `i8`, `i16`, `i32`, `i64`, `i128` | `u8`, `u16`, `u32`, `u64`, `u128`
+**Signed integers:** `i8`, `i16`, `i32`, `i64`, `i128`
+**Unsigned integers:** `u8`, `u16`, `u32`, `u64`, `u128`
 **Float:** `f64`
 **Boolean:** `bool`
 **String:** `str`
 
-### Examples
-```
+```tv
 set age: i64 = 28;
 fixed pi: f64 = 3.14159;
 fixed active: bool = true;
 fixed message: str = "Hello";
+fixed big: u128 = 340282366920938463463374607431768211455;
 ```
+
+`i64` is the default integer type. The wide `i128`/`u128` types are fully supported — declare, print, do arithmetic and comparisons, pass them to functions, and store them in lists. Unsigned arithmetic and comparisons are correct throughout: a `u64` operand anywhere in an expression selects unsigned division, modulo, shifts, and ordering.
+
+Character literals like `'A'` are one-character strings.
+
 ---
 
 ## Operators
 
-- Arithmetic: `+ - * / %`
-- Comparison: `== != < > <= >=`
-- Logical: `&& || !`
-- Bitwise: `& | ^ ~ << >>`
-- Compound: `+= -= *= /= %=`
+- **Arithmetic:** `+ - * / %`
+- **Comparison:** `== != < > <= >=`
+- **Logical:** `&& || !`
+- **Bitwise:** `& | ^ ~ << >>`
+- **Compound assignment:** `+= -= *= /= %=`
+
+A leading `-` negates a value (`-5`, `set n: i64 = -x;`) and also works as a chain operand, including a binary minus immediately followed by a unary minus — `a - -b`, `a + -5`, `a * -f(x)` — in both integer and float expressions.
+
+Comparisons accept **any** operand shape on either side — variables, literals, function-call results, list elements, and parenthesized expressions:
+
+```tv
+check char_at(s, i) == "x" { ... }
+check substr(name, 0, 3) == "st_" { ... }
+check len(a) + 1 != len(b) { ... }
+```
+
+Mixed arithmetic and comparison folds with correct precedence without extra parentheses (`a + f(x) > b`).
 
 ---
 
-## Printing
+## Printing and Interpolation
 
-- `echo!(value)` → prints with newline
-- `echo(value)` → prints without newline 
+- `echo!(value)` → prints with a trailing newline
+- `echo(value)` → prints without a newline
 
-**Interpolation** works directly:
+Interpolation works directly inside string literals. The braces can hold a **variable name or a full expression** — arithmetic, a function call, an index, or a combination:
 
-```
+```tv
 fixed name: str = "Thor";
 set count: i64 = 5;
 
 echo!("Hello {name}!");
 echo!("You have {count} items.");
+echo!("Next year: {count + 1}");        // arithmetic
+echo!("Doubled: {dbl(count)}");         // a function call
+echo!("First rune: {runes[0]}");        // an index
 ```
+
+Use `{{` and `}}` for literal braces. For formatted output there's also `fmt`, which supports the same named interpolation plus positional `{}` placeholders:
+
+```tv
+fixed line: str = fmt("{} + {} = {}", a, b, a + b);
+```
+
 ---
 
 ## Conditionals
 
-`check` / `fallback`
+`check` / `fallback`:
 
-```
+```tv
 check n > 0 {
     echo!("positive");
 } fallback {
     echo!("non-positive");
 }
 ```
+
+`fallback` is optional. Conditions combine with `&&`, `||`, and `!`.
+
 ---
 
 ## Ternary
 
-```
+A compact conditional expression using `?>` (then) and `!>` (else):
+
+```tv
 fixed result: str = n > 0 ?> "positive" !> "negative";
 ```
+
+Both branches must produce the same type, and the branches can be any expression, including function calls.
+
 ---
 
 ## Guard
 
-```
-guard n != 0 fallback {
-    return "undefined";
+`guard` asserts a condition and takes an early exit if it fails, so the rest of the function can rely on it:
+
+```tv
+df reciprocal(n: f64) -> str {
+    guard n != 0.0 fallback {
+        return "undefined";
+    }
+    // n is known to be non-zero from here on
+    return float_to_str(1.0 / n);
 }
-// n is now known to be non-zero
 ```
+
 ---
 
 ## Loops
 
-`whilst`
+`whilst` — a condition-controlled loop:
 
-```
+```tv
 set i: i64 = 0;
 whilst i < 5 {
     echo!(i);
     i += 1;
 }
-
 ```
 
-`each` **(range loop)**
+`each` over a **range**. `START..END` is exclusive; `START..+END` is inclusive:
 
+```tv
+each i in 0..5  { echo!(i); }   // 0 1 2 3 4
+each i in 1..+5 { echo!(i); }   // 1 2 3 4 5
 ```
-each i in 0..5 {
-    echo!(i);  // 0 1 2 3 4
-}
+
+`each` over a **collection** directly — the loop variable is bound to each element, typed as the list's element type:
+
+```tv
+set words: list<str> = list_new();
+push(words, "for"); push(words, "the"); push(words, "horde");
+each w in words { echo!(w); }   // for / the / horde
 ```
-`break` and `continue` are supported.
+
+`break` and `continue` are supported in every loop.
 
 ---
 
 ## Functions
 
-```
+```tv
 df add(a: i64, b: i64) -> i64 {
     return a + b;
 }
 
 df main() -> void {
-    echo!(add(3, 7));
+    echo!(add(3, 7));   // 10
 }
 ```
-Recursion and forward references are supported.
+
+Functions declare parameter types and a return type. Use `-> void` for functions that return nothing. Recursion and forward references are supported — you can call a function defined later in the file.
 
 ---
 
 ## Collections
 
-- `list<T>`
-- `table<K, V>`
-- `bag<T>`
+Torvik has three built-in collection types:
 
-See the Standard Library page for creation and manipulation functions `(list_new()`, `push()`, `table_set()`, etc.).
+- `list<T>` — an ordered, growable sequence
+- `table<K, V>` — a key/value map
+- `bag<T>` — an unordered set
+
+```tv
+set nums: list<i64> = list_new();
+push(nums, 10); push(nums, 20); push(nums, 30);
+
+echo!(nums[0]);              // 10  (index access)
+echo!(len(nums));            // 3
+list_insert(nums, 1, 15);    // [10, 15, 20, 30]
+list_remove(nums, 0);        // [15, 20, 30]
+
+fixed last: i64 = list_pop(nums);   // remove & return the last element -> 30
+```
+
+Lists work with any element type, including `list<str>`, `list<f64>`, and `list<i128>`. The element type usually comes from the annotation, but Torvik can also **infer** it from the first `push` when you leave the annotation off:
+
+```tv
+set names = list_new();     // element type inferred...
+push(names, "odin");        // ...as str, from this push
+echo!(names[0]);            // odin
+```
+
+Inference covers `str`, integer, `f64`, and `bool` element types. See the [Standard Library](Standard-Library) page for the full set of collection functions (`list_new()`, `push()`, `table_set()`, `bag_add()`, and so on).
+
+---
+
+## Pipelines and Membership
+
+**Weave — `~>`** pipes a value through one or more functions, left to right. `x ~> f` is `f(x)`, and `x ~> f ~> g` is `g(f(x))`:
+
+```tv
+df shout(s: str) -> str { return str_concat(s, "!"); }
+
+fixed raw: str = "  hello  ";
+fixed loud: str = raw ~> trim ~> shout;   // shout(trim(raw)) -> "hello!"
+```
+
+A weave stage can also take **arguments** — the woven value is inserted as the first argument, so `x ~> f(a, b)` means `f(x, a, b)`. This works with your own functions plus `replace` and `substr`:
+
+```tv
+fixed slug: str = "  Hi There  " ~> trim ~> lower ~> replace(" ", "-");
+echo!(slug);   // hi-there
+```
+
+**Membership — `<|`** tests whether a value is in a collection and yields a `bool`. Integer lists compare by value; string lists compare by **content**:
+
+```tv
+set ids: list<i64> = list_new();
+push(ids, 10); push(ids, 20);
+check 20 <| ids { echo!("found"); }
+
+set names: list<str> = list_new();
+push(names, "odin");
+check "odin" <| names { echo!("member"); }
+```
+
+---
+
+## Strings
+
+Strings are first-class values with content semantics. `==`/`!=` test equality and `<` `<=` `>` `>=` order lexicographically, no matter how the strings were produced — comparing a heap-built string against a literal compares the text, not pointers.
+
+Common string builtins include `str_concat`, `substr`, `char_at` (returns a one-character string), `byte_at` (returns the byte value), `trim` / `triml` / `trimr`, `upper`, `lower`, `replace`, `len`, and the conversions `int_to_str`, `float_to_str`, and `tostr`. See the [Standard Library](Standard-Library) for the complete list.
 
 ---
 
 ## Memory Model
 
-Torvik uses automatic reference counting (ARC). No garbage collector, no manual `free()`. Memory is deterministically managed.
+Torvik uses **automatic reference counting (ARC)**. There's no garbage collector and no manual `free()` — memory is released deterministically as soon as a value is no longer referenced.
+
+- **Leak-free for supported patterns.** Ordinary code that builds and discards strings and collections releases its memory deterministically.
+- **Clean out-of-memory behavior.** If an allocation can't be satisfied, the program panics cleanly rather than corrupting state.
+- **No reference cycles.** Reference counting can't reclaim cycles, but Torvik currently has no construct that can create one.
 
 ---
 
@@ -186,7 +321,4 @@ Torvik uses automatic reference counting (ARC). No garbage collector, no manual 
 
 - Explore the [Toolchain](Toolchain) for compiler and project tools
 - Check the [Standard Library](Standard-Library) reference
-- See the full detailed guide in the repo: [docs/GUIDE.md](https://github.com/torvik-lang/torvik/blob/main/docs/GUIDE.md)
-
-
-
+- See the full detailed guide in the repo: [docs/GUIDE.md](https://github.com/torvik-lang/torvik/blob/main/docs/GUIDE.md), which is always current.

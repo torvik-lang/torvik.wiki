@@ -1,13 +1,9 @@
-# Standard Library Reference (v1.0)
-
-> [!IMPORTANT]
-> **[07/26]** The **Torvik Wiki** is currently in the process of being updated to reflect the latest changes that came with v1.1.0 of Torvik. As we're working to get it updated, please feel free to check out the **[docs](https://github.com/torvik-lang/torvik#documentation)** or the **[readme](https://github.com/torvik-lang/torvik#torvik)**, which are both always up to date in the meantime. If you don't see this notice on a wiki page, then it means it has been updated and is current. Thank you for you patience.   
-
+# Standard Library Reference
 
 Torvik provides two layers of built-in functionality:
 
-1. **Core Builtins** — Always available, no `apply` needed.
-2. **Standard Library** (`std`) — Opt-in with `apply std;`
+1. **Core Builtins** — always available, no `apply` needed.
+2. **Standard Library** (`std`) — opt-in with `apply std;`
 
 ---
 
@@ -15,20 +11,22 @@ Torvik provides two layers of built-in functionality:
 
 ### Strings
 
-- `len(s)` — length of string (or list)
+- `len(s)` — length of a string (or list)
 - `str_concat(a, b)` — concatenate two strings
 - `substr(s, start, end)` — substring
-- `char_at(s, i)` / `byte_at(s, i)` — access characters/bytes
+- `char_at(s, i)` — the character at `i` as a 1-character string
+- `byte_at(s, i)` — the raw byte value at `i`
 - `trim(s)`, `triml(s)`, `trimr(s)`
 - `replace(s, old, new)`
 - `contains(s, sub)`, `starts(s, prefix)`, `ends(s, suffix)`
 - `split(s, sep)` — returns `list<str>`
-- `fmt(...)` — string formatting (named or positional)
+- `fmt(...)` — string formatting (named or positional; interpolation braces accept full expressions, e.g. `fmt("sum={a + b}")`)
 
 ### Conversions
 
 - `toint(s)`, `tofloat(s)`
 - `tostr(x)`, `int_to_str(n)`, `float_to_str(f)`
+- `typeof(x)` — the type of a variable or literal as a string (e.g. `"i64"`, `"str"`, `"list<str>"`), resolved at **compile time** with zero runtime cost
 
 ### Math
 
@@ -41,7 +39,10 @@ Torvik provides two layers of built-in functionality:
 - `list_new()`
 - `push(xs, x)`
 - `list_insert(xs, i, x)`, `list_remove(xs, i)`
+- `list_pop(xs)` — remove and return the last element (typed as the element type)
 - `len(xs)`, `xs[i]`
+- Element type is **inferred** from the first `push` when you omit the annotation (`set xs = list_new();`)
+- Iterate directly with `each x in xs { ... }`
 
 **Tables** (`table<K, V>`):
 - `table_new()`
@@ -54,15 +55,23 @@ Torvik provides two layers of built-in functionality:
 ### Console Input
 
 - `readln()`, `readint()`, `readfloat()`, `readbool()`
-- `readenv(name)`
+- `readenv(name)` — returns `""` if the variable is not set
 
 ### Files & System
 
-- `readfile(path)`, `writefile(path, content)`
+- `readfile(path)`, `writefile(path, content)`, `appendline(path, line)`
 - `fs_exists(path)`, `fs_mkdir(path)`, `fs_remove(path)`
 - `exit(code)`, `sys_run(cmd)`
 - `args()`, `args_get(i)`
 - `sleep(ms)`, `clear_screen()`
+
+### System introspection
+
+All chainable in expressions (e.g. `check sys_os_name() == "windows" { ... }`):
+
+- `sys_os_name()`, `sys_os_version()`, `sys_arch()` — strings
+- `sys_hostname()`, `sys_username()` — strings
+- `sys_cpu_count()`, `sys_mem_total()`, `sys_mem_free()`, `sys_pid()` — integers
 
 ### Time
 
@@ -76,22 +85,23 @@ Bring in additional helpers with:
 
 ```tv
 apply std;                    // everything
-// or
+// or a single module:
 apply std::math;
 apply std::strings;
 apply std::list;
 ```
-### Key Modules
 
-- `std::math`: `pow`, `gcd`, `lcm`, `clamp`, `factorial`, etc.
-- `std::strings`: `join`, `repeat_str`, `pad_left`, `pad_right`
-- `std::list`: `range(start, stop)`, `sum(xs)`, `list_max`, `list_min`
+### Modules
+
+- **`std::math`**: `pow`, `gcd`, `lcm`, `clamp`, `factorial`, `is_even`, `is_odd`
+- **`std::strings`**: `join`, `repeat_str`, `pad_left`, `pad_right`, `str_eq`
+- **`std::list`**: `range(start, stop)`, `sum(xs)`, `list_max(xs)`, `list_min(xs)`
+
 ---
 
 ## Next Steps
 
-- See what's on the [Roadmap](Roadmap) for Torvik. 
+- See what's on the [Roadmap](Roadmap) for Torvik.
 - Find out how to [Contribute](Contributing) to Torvik.
-- Have any questions? See our [FAQ's](FAQ).  
+- Have any questions? See our [FAQ](FAQ).
 - See the full detailed reference in the repo: [docs/STDLIB.md](https://github.com/torvik-lang/torvik/blob/main/docs/STDLIB.md)
-

@@ -1,5 +1,11 @@
 # Frequently Asked Questions (FAQ)
 
+
+> [!IMPORTANT]
+> **[07/26]** The **Torvik Wiki** is currently in the process of being updated to reflect the latest changes that came with v1.1.0 of Torvik. As we're working to get it updated, please feel free to check out the **[docs](https://github.com/torvik-lang/torvik#documentation)** or the **[readme](https://github.com/torvik-lang/torvik#torvik)**, which are both always up to date in the meantime. If you don't see this notice on a wiki page, then it means it has been updated and is current. Thank you for you patience.   
+
+
+
 ### General
 
 **What is Torvik?**  

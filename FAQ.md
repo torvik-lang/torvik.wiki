@@ -64,7 +64,7 @@ Yes, licensed under GNU AGPL-3.0 with a runtime exception (your programs are not
 - Star the repo
 - Use it and share feedback
 - Contribute code or documentation
-- Support via [GitHub Sponsors](../sponsors), Patreon, Buy Me a Coffee, etc.
+- Support via [Sponsorship](https://buymeacoffee.com/torviklang), Buy Me a Coffee, Patreon, etc.
 
 **Where can I ask questions?**  
 Use [GitHub Discussions](https://github.com/torvik-lang/torvik/discussions), open an Issue, or check the community channels listed in the README.

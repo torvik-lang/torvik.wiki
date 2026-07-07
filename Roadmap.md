@@ -1,62 +1,57 @@
 # Torvik Roadmap
 
-
-> [!IMPORTANT]
-> **[07/26]** The **Torvik Wiki** is currently in the process of being updated to reflect the latest changes that came with v1.1.0 of Torvik. As we're working to get it updated, please feel free to check out the **[docs](https://github.com/torvik-lang/torvik#documentation)** or the **[readme](https://github.com/torvik-lang/torvik#torvik)**, which are both always up to date in the meantime. If you don't see this notice on a wiki page, then it means it has been updated and is current. Thank you for you patience.   
-
-
-
 This page outlines the current development direction for Torvik.
 
-## v1.0 (Current — Stable)
+## v1.1.1 (Current — Stable)
 
-Torvik v1.0 is a solid, self-hosting foundation with:
-- Clean Norse-inspired syntax
-- Automatic reference counting (no GC)
-- Native LLVM compilation
-- Core collections (`list`, `table`, `bag`)
-- Project tool (`rune`) and compiler (`torvc`)
+A patch release on top of v1.1.0 focused on security hardening and Windows build reproducibility:
 
----
+- **`fs_remove` is now symlink-safe** — the recursive delete behind `rune clean` uses the `openat`/`unlinkat` family on POSIX (and skips reparse points on Windows), closing a time-of-check/time-of-use race so deletions can't be tricked into escaping the target tree.
+- **Reproducible Windows builds** — identical source now links to byte-identical `.exe` files (the PE header timestamp is no longer embedded).
+- **`rune update` self-update fix on Windows** — updating no longer trips over Windows' lock on a running executable.
 
-## v1.1.0 (Coming Soon)
+## v1.1.0
 
-This release will focus on smoothing out v1.0 limitations and adding several highly requested features.
+A major feature release that smoothed out v1.0 limitations and added Windows support.
 
-### Major Improvements Planned
+**Language & compiler**
+- Expression chaining (stage 2) — comparisons accept any operand shape on either side; the "bind to a variable first" rule is gone
+- Strings compare by content everywhere
+- `u64` signedness is per-operand
+- Full 128-bit integers (`i128`/`u128`), including in lists
+- Weave argument insertion: `x ~> f(a, b)`
+- Short-circuiting ternary (`cond ?> a !> b`)
+- Block comments (`#- ... -#`), inclusive ranges (`START..+END`)
+- Direct collection iteration (`each x in xs`)
+- Expression interpolation (`echo!("sum={a + b}")`)
+- `list<f64>`, `list_pop`, and collection element-type inference
 
-**Language & Compiler**
-- Better expression chaining (less need to bind function results to variables)
-- Improved type inference for collections
-- Short-circuiting ternary operator
-- Block comments
-- Inclusive ranges (`..=`) and better collection iteration
-
-**New Language Features**
-- `shape` (structs / records)
-- `when` pattern matching
-- Basic `enum` support
-- `pub` visibility control
-
-**Standard Library & Tooling**
-- External package support via the Rune Library (`rune add ...`)
-- More math and string helpers
-- Warnings system (unused variables, etc.)
+**Standard library & tooling**
+- System introspection builtins (`sys_os_name()`, `sys_cpu_count()`, …)
+- `typeof(x)` and `appendline(path, line)`
+- `rune update` (with version pinning) and full `rune uninstall` cleanup
+- Project minimum-version requirement in `torvik.rune`
 
 **Platform**
-- Full Windows support (installer + native experience)
-- Further runtime improvements
+- **Full Windows support (x86-64)** — native `torvc.exe` and `rune.exe`, PowerShell installer
 
 ---
+
+## v1.2.0 (Planned)
+
+- **`task`** — async / concurrent tasks
+- **Warnings system** — compile-time warnings (unused variables/imports, unreachable code, deprecations)
+- **Official macOS support** — tested builds, installer, and CI coverage (macOS is not supported today)
+- Continued standard-library and tooling growth
 
 ## Longer-Term Vision
 
-- Full async / tasks
-- Result types (`Result<T>`)
-- Methods syntax (`s.method()`)
-- Fixed-size arrays and more numeric types (`f32`, dedicated `char`)
+- `shape` (structs / records), `when` pattern matching, basic `enum` support
+- `pub` visibility control
+- Result types (`Result<T>`) and methods syntax (`s.method()`)
+- Fixed-size arrays and more numeric types (`f32`, a dedicated `char`)
 - Cycle detection for reference counting
-- Richer standard library and ecosystem tools
+- External package support and a richer ecosystem
 
 ---
 
@@ -68,9 +63,9 @@ This release will focus on smoothing out v1.0 limitations and adding several hig
 
 The roadmap is living and will evolve based on community input and development priorities.
 
-## What's Next? 
+## What's Next?
 
 - Find out how to [Contribute](Contributing) to Torvik.
-- Have any questions? See our [FAQ's](FAQ).  
+- Have any questions? See our [FAQ](FAQ).
 
-**Last updated:** July 2026 (v1.0 era)
+**Last updated:** July 2026 (v1.1.1)

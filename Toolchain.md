@@ -1,19 +1,15 @@
 # Torvik Toolchain
 
-> [!IMPORTANT]
-> **[07/26]** The **Torvik Wiki** is currently in the process of being updated to reflect the latest changes that came with v1.1.0 of Torvik. As we're working to get it updated, please feel free to check out the **[docs](https://github.com/torvik-lang/torvik#documentation)** or the **[readme](https://github.com/torvik-lang/torvik#torvik)**, which are both always up to date in the meantime. If you don't see this notice on a wiki page, then it means it has been updated and is current. Thank you for you patience.   
-
-
 Torvik comes with two main command-line tools:
 
-- **`torvc`** — The compiler (turns `.tv` files into native executables)
-- **`rune`** — The project and build tool (recommended for most development)
+- **`torvc`** — the compiler (turns `.tv` files into native executables)
+- **`rune`** — the project and build tool (recommended for most development)
 
-Both tools are themselves written in Torvik (self-hosting).
+Both tools are themselves written in Torvik (self-hosting), and behave identically on Linux and Windows.
 
 ---
 
-## `torvc` — The Compiler
+## `torvc` — the compiler
 
 Use `torvc` to compile individual files:
 
@@ -21,66 +17,97 @@ Use `torvc` to compile individual files:
 torvc hello.tv -o hello     # Compile to executable "hello"
 ./hello
 ```
+
+On Windows, output is a `.exe`:
+
+```powershell
+torvc hello.tv -o hello.exe
+.\hello.exe
+```
+
+### Useful flags
+
+| Flag | Purpose |
+|------|---------|
+| `-o <name>` | Set the output executable name |
+| `--final` | Production build (optimized + stripped) |
+| `-q` / `--quiet` | Suppress the success message |
+| `-v` / `--verbose` | More detailed output |
+| `--version` | Show the Torvik version |
+
+> [!IMPORTANT]
+> You need `clang` on your `PATH`. On Windows it must be a clang that bundles the MinGW-w64 headers/libraries (LLVM-MinGW, MSYS2, or WinLibs) — plain LLVM alone lacks the C headers. `torvc` checks for this and gives an actionable message if it's missing.
+
 ---
 
-## Useful flags
+## `rune` — the project tool (recommended)
 
-**Flag**      **/**       **Purpose**
-          
-- `-o <name>`:       Set output executable name
-- `--final`:         Production build (optimized + stripped)
-- `-q / --quiet`:    Suppress success message
-- `-v / --verbose`:  More detailed output
-- `--version`:       Show Torvik version
+**rune** is the best way to work on real projects. It handles project creation, building, running, and keeping Torvik up to date.
 
->[!IMPORTANT]
-> You need `clang` installed and available in your `PATH`.
-
----
-
-## Project Tool (Recommended)
-
-**rune** is the best way to work on real projects. It handles project creation, building, and running.
-
-### Creating a Project
+### Creating a project
 
 ```bash
 rune new myapp      # Creates a new project directory
 cd myapp
-rune run            # Build + run or use rune build just to build.
+rune run            # Build + run (or use `rune build` to just build)
 ```
 
 A new project has this structure:
 
-`torvik.rune` — project manifest
-`src/main.tv` — entry point (`df main()`)
+- `torvik.rune` — the project manifest
+- `src/main.tv` — the entry point (`df main()`)
 
-### Main Commands
+The manifest can declare a **minimum Torvik version**; `rune build`/`run` will refuse to build with an older toolchain and point you at `rune update`:
 
-**Commands** / **Description** 
+```
+name = "myapp"
+torvik = "1.1.0"
+```
 
-- `rune new <name>`:     Create new project
-- `rune init`:           Initialize in current directory
-- `rune run`:            Incrementally build and run
-- `rune build`:          Build the project
-- `rune build --final`:  Production build
-- `rune clean`:          Remove build artifacts
-- `rune list`:           Show project information
-- `rune version`:        Show versions
-- `rune help`:           Display's all commands/help section
+### Main commands
 
->[!Note]
-> rune run is incremental — subsequent runs are very fast if nothing changed.
+| Command | Description |
+|---------|-------------|
+| `rune new <name>` | Create a new project |
+| `rune init` | Initialize a project in the current directory |
+| `rune run` | Incrementally build and run |
+| `rune build` | Build the project |
+| `rune build --final` | Production build (optimized + stripped) |
+| `rune clean` | Remove build artifacts |
+| `rune list` | Show project information |
+| `rune update` | Update the Torvik toolchain (see below) |
+| `rune version` | Show versions |
+| `rune uninstall` | Remove Torvik completely |
+| `rune help` | Display all commands / the help section |
 
-### Production Builds
+> [!NOTE]
+> `rune run` is incremental — subsequent runs are very fast if nothing changed.
+
+### Updating
+
+```bash
+rune update          # update to the latest release
+rune update v1.1.1   # pin an exact release
+rune update v1.1     # newest 1.1.x
+rune update v1       # newest 1.x
+```
+
+A bare `rune update` first checks whether you're already on the latest release. If the latest is a new **major** version, it warns about possible breaking changes and asks you to confirm. `--yes` skips the prompt; `--force` reinstalls even if you're already current. A pinned version that doesn't exist fails cleanly without touching your current install.
+
+### Uninstalling
+
+`rune uninstall` removes Torvik completely — it takes the Torvik entry back out of your shell startup files and deregisters the `.tv` file type and icons. Startup files that never had a Torvik entry are left untouched.
+
+### Production builds
 
 Use `--final` for release binaries:
 
 ```bash
 rune build --final
-# or 
+# or
 torvc main.tv -o myapp --final
 ```
+
 This enables maximum optimization and strips debug symbols.
 
 ---
@@ -89,4 +116,3 @@ This enables maximum optimization and strips debug symbols.
 
 - Explore built-in functions in the [Standard Library](Standard-Library)
 - See the full tooling details in the repo: [docs/TOOLING.md](https://github.com/torvik-lang/torvik/blob/main/docs/TOOLING.md)
-

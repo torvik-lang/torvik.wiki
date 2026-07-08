@@ -2,7 +2,15 @@
 
 This page outlines the current development direction for Torvik.
 
-## v1.1.1 (Current — Stable)
+## v1.1.2 (Current — Stable)
+
+A patch release focused on `rune update` robustness. No language or compiler changes:
+
+- **Version-pinning fix** — installing a pinned version (e.g. `rune update v1.1.0`) now reports the correct version afterward; version-specific content (the `VERSION` marker, runtime, stdlib) is pulled from the matching release tag instead of `main`.
+- **Clean rate-limit handling** — `rune update` now prints a short, clear message when GitHub rate-limits a download (HTTP 429) instead of a raw exception dump, on both Windows and Linux.
+- **Windows self-update tidy-up** — the leftover `rune.exe.old` from an in-place update is cleaned up automatically on the next run.
+
+## v1.1.1
 
 A patch release on top of v1.1.0 focused on security hardening and Windows build reproducibility:
 
@@ -68,4 +76,4 @@ The roadmap is living and will evolve based on community input and development p
 - Find out how to [Contribute](Contributing) to Torvik.
 - Have any questions? See our [FAQ](FAQ).
 
-**Last updated:** July 2026 (v1.1.1)
+**Last updated:** July 2026 (v1.1.2)

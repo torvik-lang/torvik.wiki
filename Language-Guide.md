@@ -61,7 +61,7 @@ set x: i64 = 42;  // trailing comment
 Torvik has two ways to bind a value, and both require a type annotation:
 
 - `set` → a **mutable** variable (can be reassigned)
-- `fixed` → an **immutable** binding (cannot be reassigned)
+- `fixed` → an **immutable** binding (cannot be reassigned — enforced at compile time, for locals and globals alike)
 
 ```tv
 set count: i64 = 0;           // can change
@@ -90,7 +90,7 @@ fixed message: str = "Hello";
 fixed big: u128 = 340282366920938463463374607431768211455;
 ```
 
-`i64` is the default integer type. The wide `i128`/`u128` types are fully supported — declare, print, do arithmetic and comparisons, pass them to functions, and store them in lists. Unsigned arithmetic and comparisons are correct throughout: a `u64` operand anywhere in an expression selects unsigned division, modulo, shifts, and ordering.
+`i64` is the default integer type. The wide `i128`/`u128` types are fully supported — declare, print, do arithmetic and comparisons, pass them to functions, store them in lists, and declare them as globals (a 128-bit global takes a single literal initializer, at any magnitude up to the type's full range). Unsigned arithmetic and comparisons are correct throughout: a `u64` operand anywhere in an expression selects unsigned division, modulo, shifts, and ordering.
 
 Character literals like `'A'` are one-character strings.
 
@@ -104,7 +104,7 @@ Character literals like `'A'` are one-character strings.
 - **Bitwise:** `& | ^ ~ << >>`
 - **Compound assignment:** `+= -= *= /= %=`
 
-A leading `-` negates a value (`-5`, `set n: i64 = -x;`) and also works as a chain operand, including a binary minus immediately followed by a unary minus — `a - -b`, `a + -5`, `a * -f(x)` — in both integer and float expressions.
+A leading `-` negates a value (`-5`, `set n: i64 = -x;`) and also works as a chain operand, including a binary minus immediately followed by a unary minus — `a - -b`, `a + -5`, `a * -f(x)` — in both integer and float expressions. A leading `-` binds to exactly **one** value: `-m + 2` is `(-m) + 2`, not `-(m + 2)`. The bitwise NOT prefix `~` (integers only) works the same way: `~0` is `-1`, and `~m & 7` is `(~m) & 7`.
 
 Comparisons accept **any** operand shape on either side — variables, literals, function-call results, list elements, and parenthesized expressions:
 
@@ -278,7 +278,7 @@ fixed raw: str = "  hello  ";
 fixed loud: str = raw ~> trim ~> shout;   // shout(trim(raw)) -> "hello!"
 ```
 
-A weave stage can also take **arguments** — the woven value is inserted as the first argument, so `x ~> f(a, b)` means `f(x, a, b)`. This works with your own functions plus `replace` and `substr`:
+A weave stage can also take **arguments** — the woven value is inserted as the first argument, so `x ~> f(a, b)` means `f(x, a, b)`. This works with your own functions plus `replace` and `substr`. Stages are checked at compile time: the argument count (counting the inserted value) must match, and the woven value's type must match the stage's first parameter — `5 ~> shout` where `shout` takes a `str` is a clean error, not a runtime crash:
 
 ```tv
 fixed slug: str = "  Hi There  " ~> trim ~> lower ~> replace(" ", "-");

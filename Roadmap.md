@@ -2,7 +2,29 @@
 
 This page outlines the current development direction for Torvik.
 
-## v1.1.2 (Current — Stable)
+## v1.1.3 (Current — Stable)
+
+A stability release: a full compiler-wide audit for silent wrong answers, silent no-ops, and compile-then-crash holes, backed by a new 78-case end-to-end test suite (shipping in the repo under `dev/tests` with Linux and Windows runners) and verified on both platforms. No breaking changes.
+
+**Correctness**
+- Leading unary minus now binds to exactly one value everywhere (`-m + 2` is `(-m) + 2`), with type-aware negation for `f64` and `i128`
+- `fixed` immutability is enforced at compile time — locals and globals, plain and compound reassignment
+- Return types are checked (`df f() -> str { return 5; }` is now a clean error instead of a crash)
+- Weave stages are arity- **and** type-checked; integer-returning weaves inside `echo!()` no longer crash
+- `bag<T>` reference counting repaired (a use-after-free that access-violated on Windows)
+- Booleans print `true`/`false` consistently (literals, `tostr`, `fs_exists`)
+- `list<bool>` element reads and `list<u64>` element division fixed
+
+**Windows**
+- Large-integer printing fixed (`long` is 32-bit on Win64, so `int_to_str` truncated big values)
+- `readkey()` now honors redirected stdin instead of blocking on the console
+- `apply std;` fixed on every Windows install (the installer never shipped `std.tv`)
+
+**Implemented as documented**
+- `~` (bitwise NOT), `upper()`/`lower()` as ordinary calls, zero-arg console builtins (`read()`, `readint()`, `readfloat()`, `readbool()`), full-range `i128`/`u128` global literals, `torvc file.tv` deriving its output name from the source file
+- New additive `readkey_str()` — the pressed key as a 1-char string (`readkey()` keeps its i64 byte return unchanged)
+
+## v1.1.2
 
 A patch release focused on `rune update` robustness. No language or compiler changes:
 
@@ -76,4 +98,4 @@ The roadmap is living and will evolve based on community input and development p
 - Find out how to [Contribute](Contributing) to Torvik.
 - Have any questions? See our [FAQ](FAQ).
 
-**Last updated:** July 2026 (v1.1.2)
+**Last updated:** July 2026 (v1.1.3)

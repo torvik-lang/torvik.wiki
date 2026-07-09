@@ -17,6 +17,7 @@ Torvik provides two layers of built-in functionality:
 - `char_at(s, i)` — the character at `i` as a 1-character string
 - `byte_at(s, i)` — the raw byte value at `i`
 - `trim(s)`, `triml(s)`, `trimr(s)`
+- `upper(s)`, `lower(s)` — case conversion (also usable as weave stages: `s ~> upper`)
 - `replace(s, old, new)`
 - `contains(s, sub)`, `starts(s, prefix)`, `ends(s, suffix)`
 - `split(s, sep)` — returns `list<str>`
@@ -54,7 +55,9 @@ Torvik provides two layers of built-in functionality:
 
 ### Console Input
 
-- `readln()`, `readint()`, `readfloat()`, `readbool()`
+- `read()`, `readln()`, `readint()`, `readfloat()`, `readbool()` — each also accepts an optional prompt argument, printed before reading (e.g. `readint("age: ")`); the parsing forms re-prompt until the input is valid
+- `readkey()` — a single keypress as its raw byte code (`i64`, no Enter needed); pairs with `byte_at`
+- `readkey_str()` — a single keypress as a 1-character string; pairs with `char_at`
 - `readenv(name)` — returns `""` if the variable is not set
 
 ### Files & System

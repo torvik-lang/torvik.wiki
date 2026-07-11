@@ -20,6 +20,7 @@ Torvik provides two layers of built-in functionality:
 - `upper(s)`, `lower(s)` — case conversion (also usable as weave stages: `s ~> upper`)
 - `replace(s, old, new)`
 - `contains(s, sub)`, `starts(s, prefix)`, `ends(s, suffix)`
+- `find(s, sub)` — byte index of the first occurrence, or `-1`
 - `split(s, sep)` — returns `list<str>`
 - `fmt(...)` — string formatting (named or positional; interpolation braces accept full expressions, e.g. `fmt("sum={a + b}")`)
 
@@ -52,6 +53,10 @@ Torvik provides two layers of built-in functionality:
 
 **Bags** (`bag<T>`):
 - `bag_new()`, `bag_add(b, x)`, `bag_has(b, x)`, etc.
+
+### Results (`result<T>`)
+
+Explicit error handling: `ok(value)`, `err(msg)` / `err(code, msg)` construct; `is_ok(r)`, `is_err(r)`, `unwrap(r)`, `unwrap_or(r, default)`, `err_msg(r)`, `err_code(r)` consume. `result<i64>`, `result<str>`, and `result<f64>` are supported, and `try_readfile(path)`, `try_toint(s)`, `try_tofloat(s)` are result-returning forms of the matching builtins.
 
 ### Console Input
 
@@ -92,13 +97,17 @@ apply std;                    // everything
 apply std::math;
 apply std::strings;
 apply std::list;
+apply std::path;
 ```
+
+The standard library has its own version, independent of the compiler (shown by `torvc --version` and `rune version`). A project can require a minimum with `std = "1.1.0"` in `torvik.rune` — a too-old installation is a clean build error pointing at `rune update`.
 
 ### Modules
 
-- **`std::math`**: `pow`, `gcd`, `lcm`, `clamp`, `factorial`, `is_even`, `is_odd`
-- **`std::strings`**: `join`, `repeat_str`, `pad_left`, `pad_right`, `str_eq`
-- **`std::list`**: `range(start, stop)`, `sum(xs)`, `list_max(xs)`, `list_min(xs)`
+- **`std::math`**: `pow`, `gcd`, `lcm`, `clamp`, `factorial`, `is_even`, `is_odd`, `sign`, `isqrt`
+- **`std::strings`**: `join`, `repeat_str`, `pad_left`, `pad_right`, `str_eq`, `count_str`, `reverse_str`, `capitalize`
+- **`std::list`**: `range(start, stop)`, `sum(xs)`, `list_max(xs)`, `list_min(xs)`, `sort(xs)`, `sort_str(xs)`, `reverse_list(xs)`, `index_of(xs, v)`, `index_of_str(xs, s)`
+- **`std::path`**: `path_base`, `path_dir`, `path_ext`, `path_join` (both `/` and `\` recognized on input)
 
 ---
 

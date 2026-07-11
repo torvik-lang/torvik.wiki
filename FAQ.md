@@ -6,10 +6,10 @@
 Torvik is a self-hosting, compiled, general-purpose programming language with clean Norse-inspired syntax, automatic reference counting, and native performance via LLVM.
 
 **Is Torvik production-ready?**
-Torvik is stable for learning, personal projects, and early experimentation. It is self-hosting and usable on both Linux and Windows, though the ecosystem and some language features are still growing.
+Yes! Torvik is stable for everyday needs. It is self-hosting and usable on both Linux and Windows, though the ecosystem and some language features are still growing.
 
 **What platforms are supported?**
-Linux (x86-64) and Windows (x86-64) are both fully supported. macOS is not yet supported — official builds are planned for v1.2.0.
+Linux (x86-64) and Windows (x86-64) are both fully supported. macOS is not yet supported — it's planned for a future version, once real Apple hardware is available for credible testing.
 
 ---
 
@@ -51,7 +51,7 @@ Absolutely! See the **[Contributing](Contributing)** page.
 Check the **[Roadmap](Roadmap)** page for planned features and timelines.
 
 **What's coming next?**
-v1.2.0 is planned to bring async tasks (`task`), a compile-time warnings system, and official macOS support.
+v1.2.0 brought `aett` + `when` pattern matching, a compile-time warnings system, Result types, and an independently versioned standard library. v1.3.0 is planned to bring async tasks (`task`); official macOS support follows once real Apple hardware is available.
 
 **Is Torvik open source?**
 Yes, licensed under GNU AGPL-3.0 with a runtime exception (your programs are not affected).
@@ -71,5 +71,5 @@ Use [GitHub Discussions](https://github.com/torvik-lang/torvik/discussions), ope
 
 ---
 
-**Last updated:** July 2026 (v1.1.1)
+**Last updated:** July 2026 (v1.2.0)
 This FAQ will grow as more people use Torvik. Feel free to suggest new questions!

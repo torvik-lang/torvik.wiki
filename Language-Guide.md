@@ -1,6 +1,6 @@
-# Torvik Language Guide (v1.1)
+# Torvik Language Guide (v1.2)
 
-This guide covers everything implemented in **Torvik v1.1**. For planned features, see the [Roadmap](Roadmap).
+This guide covers everything implemented in **Torvik v1.2**. For planned features, see the [Roadmap](Roadmap).
 
 Torvik is a self-hosting, compiled, general-purpose language with a Norse-inspired keyword set. It compiles to native binaries through LLVM (emitting LLVM IR that is linked with `clang`), so there's no virtual machine and no garbage collector. It runs on **Linux and Windows** (both x86-64). macOS is not yet supported (official builds are planned for v1.2.0).
 
@@ -15,6 +15,7 @@ Torvik is a self-hosting, compiled, general-purpose language with a Norse-inspir
 - [Conditionals](#conditionals)
 - [Ternary](#ternary)
 - [Guard](#guard)
+- [Aetts and Pattern Matching](#aetts-and-pattern-matching)
 - [Loops](#loops)
 - [Functions](#functions)
 - [Collections](#collections)
@@ -188,6 +189,34 @@ df reciprocal(n: f64) -> str {
 
 ---
 
+## Aetts and Pattern Matching
+
+An **aett** is a family of named values — Torvik's enumeration, named for the *ættir*, the families the runes of the futhark are grouped into. Access variants with `::`:
+
+```tv
+aett Status { Pending, Active, Closed }
+
+set s: Status = Status::Pending;
+echo!(s);           // 0 — variants are i64 ordinals, in declaration order
+echo!(typeof(s));   // Status
+```
+
+Aett values behave like integers (print, compare, store in lists, pass to functions) while the aett name serves as a type annotation for variables, parameters, and return types.
+
+**`when`** matches a value against patterns, with `=>` arms (a single statement or a block) and `fallback =>` as the default:
+
+```tv
+when s {
+    Status::Pending => echo!("waiting");
+    Status::Active  => { echo!("live"); }
+    Status::Closed  => echo!("done");
+}
+```
+
+A `when` over an aett with no `fallback` must cover **every variant** — a missing one is a clean compile error naming exactly what's uncovered, so adding a variant later surfaces every `when` that needs updating. Integer-literal patterns work too (negatives included), with a required `fallback`.
+
+---
+
 ## Loops
 
 `whilst` — a condition-controlled loop:
@@ -304,6 +333,25 @@ check "odin" <| names { echo!("member"); }
 Strings are first-class values with content semantics. `==`/`!=` test equality and `<` `<=` `>` `>=` order lexicographically, no matter how the strings were produced — comparing a heap-built string against a literal compares the text, not pointers.
 
 Common string builtins include `str_concat`, `substr`, `char_at` (returns a one-character string), `byte_at` (returns the byte value), `trim` / `triml` / `trimr`, `upper`, `lower`, `replace`, `len`, and the conversions `int_to_str`, `float_to_str`, and `tostr`. See the [Standard Library](Standard-Library) for the complete list.
+
+---
+
+## Error Handling: Results
+
+`result<T>` is an explicit success-or-failure value: build with `ok(value)` and `err(message)` (or `err(code, message)`), test with `is_ok` / `is_err`, and read with `unwrap`, `unwrap_or`, `err_msg`, and `err_code`. `result<i64>`, `result<str>`, and `result<f64>` work as locals, parameters, and return types, and `try_readfile` / `try_toint` / `try_tofloat` give result-returning forms of the matching builtins:
+
+```tv
+df safe_div(a: i64, b: i64) -> result<i64> {
+    check b == 0 { return err("division by zero"); }
+    return ok(a / b);
+}
+```
+
+---
+
+## Compile Warnings
+
+The compiler warns (never fails) on legal-but-suspicious code: **unused variables** (prefix a name with `_` to opt out), **unreachable code**, and **deprecated builtins**, each with the same line-and-caret display as errors. Suppress with `torvc --no-warn` (or `-q`), or per file with directives at the top — `!@NO_WARN;` for everything, `!@ALLOW[unused_variable];` for one category (stackable). A typo'd directive is a clean compile error, not a silent no-op.
 
 ---
 

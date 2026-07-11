@@ -4,7 +4,7 @@ Welcome! This guide will help you install Torvik and run your first program.
 
 ## Prerequisites
 
-- A supported operating system: **Linux (x86_64)** and **Windows (x86_64)** are both fully supported. macOS is not yet supported (official builds are planned for v1.2.0).
+- A supported operating system: **Linux (x86_64)** and **Windows (x86_64)** are both fully supported. macOS is not yet supported (planned for a future version once real Apple hardware is available for testing).
 - `clang` installed — Torvik uses it as the linker and LLVM backend.
 
 **Install clang:**

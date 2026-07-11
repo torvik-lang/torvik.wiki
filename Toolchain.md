@@ -31,6 +31,7 @@ torvc hello.tv -o hello.exe
 |------|---------|
 | `-o <name>` | Set the output executable name |
 | `--final` | Production build (optimized + stripped) |
+- `--no-warn` — suppress compile warnings (never fatal; `-q` implies it; `!@NO_WARN;` at the top of a file does the same per-file)
 | `-q` / `--quiet` | Suppress the success message |
 | `-v` / `--verbose` | More detailed output |
 | `--version` | Show the Torvik version |

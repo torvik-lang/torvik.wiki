@@ -2,7 +2,25 @@
 
 This page outlines the current development direction for Torvik.
 
-## v1.1.3 (Current — Stable)
+## v1.2.0 (Current — Stable)
+
+A language-ergonomics and tooling release. No breaking changes; the standard library moves to v1.1.0 (additive) under its new independent versioning policy.
+
+**Language**
+- **`aett`** — a family of named values, Torvik's enumeration, named for the *ættir* (the families the runes of the futhark are grouped into): `aett Status { Pending, Active, Closed }`, variants accessed as `Status::Pending`. i64-backed ordinals that print, compare, and store like integers, while the aett name works as a type annotation and `typeof` reports it.
+- **`when`** — pattern matching with `=>` arms and `fallback =>` as the default. An aett-typed scrutinee without a `fallback` is checked for **exhaustiveness**: missing variants are a compile error naming exactly what's uncovered. Integer-literal patterns are supported too (with a required `fallback`).
+- **Result types completed** — `ok(value)` and `err(msg)` / `err(code, msg)` constructors close the loop: your own functions can return `result<i64|str|f64>`, consumed with the existing `is_ok` / `unwrap` / `unwrap_or` / `err_msg` / `err_code` family.
+
+**Compiler**
+- **Warnings system** — unused variables (write-only bindings included; `_name` opts out), unreachable code, and a deprecation channel, all with the same line-and-caret rendering as errors, never failing the build. `torvc --no-warn` or `-q` suppresses globally; file-level `!@NO_WARN;` and stackable `!@ALLOW[category];` directives control per-file — and a typo'd directive is a clean compile error, not a silent no-op.
+
+**Standard library & tooling**
+- `find(s, sub)` core builtin — the index of a substring, `-1` when absent.
+- New **`std::path`** module (`path_base`, `path_dir`, `path_ext`, `path_join`); `std::list` gains in-place `sort` / `sort_str`, `reverse_list`, `index_of` / `index_of_str`; `std::math` gains `sign` and `isqrt`; `std::strings` gains `count_str`, `reverse_str`, `capitalize`.
+- **Independent std versioning** — the standard library now has its own semver, reported by `torvc --version` and `rune version`, and projects can require a minimum with `std = "1.1.0"` in `torvik.rune`.
+- **Windows `.tv` file-type & icon registration** (per-user, no admin; removed by `rune uninstall`).
+
+## v1.1.3
 
 A stability release: a full compiler-wide audit for silent wrong answers, silent no-ops, and compile-then-crash holes, backed by a new 78-case end-to-end test suite (shipping in the repo under `dev/tests` with Linux and Windows runners) and verified on both platforms. No breaking changes.
 
@@ -67,20 +85,18 @@ A major feature release that smoothed out v1.0 limitations and added Windows sup
 
 ---
 
-## v1.2.0 (Planned)
+## v1.3.0 (Planned)
 
-- **`task`** — async / concurrent tasks
-- **Warnings system** — compile-time warnings (unused variables/imports, unreachable code, deprecations)
-- **Official macOS support** — tested builds, installer, and CI coverage (macOS is not supported today)
-- Continued standard-library and tooling growth
+- **`task`** — async / concurrent tasks. Deliberately given its own release: concurrency touches the reference-counting runtime (atomic refcounts, allocator safety) and deserves the room.
 
 ## Longer-Term Vision
 
-- `shape` (structs / records), `when` pattern matching, basic `enum` support
+- **Official macOS support** — waiting on real Apple hardware for credible testing (Apple Silicon ABI, Mach-O linking, codesigning).
+- `shape` (structs / records)
 - `pub` visibility control
-- Result types (`Result<T>`) and methods syntax (`s.method()`)
+- Methods syntax (`s.method()`)
 - Fixed-size arrays and more numeric types (`f32`, a dedicated `char`)
-- Cycle detection for reference counting
+- Cycle detection for reference counting (its trigger is `shape` — today no construct can create a cycle)
 - External package support and a richer ecosystem
 
 ---
@@ -98,4 +114,4 @@ The roadmap is living and will evolve based on community input and development p
 - Find out how to [Contribute](Contributing) to Torvik.
 - Have any questions? See our [FAQ](FAQ).
 
-**Last updated:** July 2026 (v1.1.3)
+**Last updated:** July 2026 (v1.2.0)

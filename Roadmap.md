@@ -2,7 +2,16 @@
 
 This page outlines the current development direction for Torvik.
 
-## v1.2.0 (Current — Stable)
+## v1.2.1 (Current — Stable)
+
+A patch release fixing four correctness bugs in v1.2.0 — no new features, no breaking changes for correct programs.
+
+- **Warnings now actually reach `rune run` users** — `-q` no longer implies `--no-warn` (warnings are diagnostics, like errors), and rune replays the compiler's diagnostics on cached runs until the code is fixed or a suppressor is used.
+- **Unannotated declarations** previously compiled silently broken (garbage reads, segfaults) — now clean located errors; only the documented `set xs = list_new();` inference may omit an annotation.
+- **Bare statement calls of value-returning builtins** (`trim(s);`) get a truthful error instead of "call to undefined function".
+- **Diagnostics under `apply`** report the user's real line numbers.
+
+## v1.2.0
 
 A language-ergonomics and tooling release. No breaking changes; the standard library moves to v1.1.0 (additive) under its new independent versioning policy.
 
@@ -114,4 +123,4 @@ The roadmap is living and will evolve based on community input and development p
 - Find out how to [Contribute](Contributing) to Torvik.
 - Have any questions? See our [FAQ](FAQ).
 
-**Last updated:** July 2026 (v1.2.0)
+**Last updated:** July 2026 (v1.2.1)

@@ -12,7 +12,7 @@ Torvik provides two layers of built-in functionality:
 ### Strings
 
 - `len(s)` — length of a string (or list)
-- `str_concat(a, b)` — concatenate two strings
+- `str_concat(a, b, ...)` — concatenate two or more strings, left to right (variadic since v1.3.0)
 - `substr(s, start, end)` — substring
 - `char_at(s, i)` — the character at `i` as a 1-character string
 - `byte_at(s, i)` — the raw byte value at `i`
@@ -49,6 +49,7 @@ Torvik provides two layers of built-in functionality:
 **Tables** (`table<K, V>`):
 - `table_new()`
 - `table_set(t, k, v)`, `table_get(t, k)`
+- `table_keys(t)` — every key as a sorted `list<str>`; iterate these and `table_get` each value (v1.3.0)
 - `table_has(t, k)`, `table_del(t, k)`
 
 **Bags** (`bag<T>`):
@@ -98,16 +99,18 @@ apply std::math;
 apply std::strings;
 apply std::list;
 apply std::path;
+apply std::convert;
 ```
 
-The standard library has its own version, independent of the compiler (shown by `torvc --version` and `rune version`). A project can require a minimum with `std = "1.1.0"` in `torvik.rune` — a too-old installation is a clean build error pointing at `rune update`.
+The standard library has its own version, independent of the compiler (shown by `torvc --version` and `rune version`). A project can require a minimum with `std = "1.2.0"` in `torvik.rune` — a too-old installation is a clean build error pointing at `rune update`.
 
 ### Modules
 
-- **`std::math`**: `pow`, `gcd`, `lcm`, `clamp`, `factorial`, `is_even`, `is_odd`, `sign`, `isqrt`
-- **`std::strings`**: `join`, `repeat_str`, `pad_left`, `pad_right`, `str_eq`, `count_str`, `reverse_str`, `capitalize`
-- **`std::list`**: `range(start, stop)`, `sum(xs)`, `list_max(xs)`, `list_min(xs)`, `sort(xs)`, `sort_str(xs)`, `reverse_list(xs)`, `index_of(xs, v)`, `index_of_str(xs, s)`
+- **`std::math`**: `pow`, `gcd`, `lcm`, `clamp`, `factorial`, `is_even`, `is_odd`, `sign`, `isqrt`, `pow_checked`, `digit_count`, `at_least`, `at_most`, `ilog2`
+- **`std::strings`**: `join`, `repeat_str`, `pad_left`, `pad_right`, `str_eq`, `count_str`, `reverse_str`, `capitalize`, `strip_prefix`, `strip_suffix`, `is_digits`, `is_alpha`, `center`, `truncate`
+- **`std::list`**: `range(start, stop)`, `sum(xs)`, `list_max(xs)`, `list_min(xs)`, `sort(xs)`, `sort_str(xs)`, `reverse_list(xs)`, `index_of(xs, v)`, `index_of_str(xs, s)`, `contains_int`, `contains_str_in`, `count_int`, `unique`, `take`, `drop`, `mean`
 - **`std::path`**: `path_base`, `path_dir`, `path_ext`, `path_join` (both `/` and `\` recognized on input)
+- **`std::convert`**: `to_hex`, `to_bin`, `from_hex`, `to_int` (base conversions and safe parsing; parsers return `result<i64>`)
 
 ---
 

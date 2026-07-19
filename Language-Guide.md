@@ -1,6 +1,6 @@
-# Torvik Language Guide (v1.2)
+# Torvik Language Guide (v1.3)
 
-This guide covers everything implemented in **Torvik v1.2**. For planned features, see the [Roadmap](Roadmap).
+This guide covers everything implemented in **Torvik v1.3**. For planned features, see the [Roadmap](Roadmap).
 
 Torvik is a self-hosting, compiled, general-purpose language with a Norse-inspired keyword set. It compiles to native binaries through LLVM (emitting LLVM IR that is linked with `clang`), so there's no virtual machine and no garbage collector. It runs on **Linux and Windows** (both x86-64). macOS is not yet supported (official builds are planned for v1.2.0).
 
@@ -21,6 +21,7 @@ Torvik is a self-hosting, compiled, general-purpose language with a Norse-inspir
 - [Collections](#collections)
 - [Pipelines and Membership](#pipelines-and-membership)
 - [Strings](#strings)
+- [Concurrency: Ravens and Bridges](#concurrency-ravens-and-bridges)
 - [Memory Model](#memory-model)
 - [Next Steps](#next-steps)
 
@@ -142,6 +143,26 @@ Use `{{` and `}}` for literal braces. For formatted output there's also `fmt`, w
 ```tv
 fixed line: str = fmt("{} + {} = {}", a, b, a + b);
 ```
+
+### Everywhere else, a string is just a string
+
+Interpolation belongs to `echo`, `echo!`, and `fmt` — and only to a string literal
+written **directly** as one of their arguments. A string literal anywhere else is plain
+data: braces are ordinary characters, nothing is read from scope, and no escapes are
+needed. That's what lets CSS, JSON, or template text sit in an ordinary string
+untouched:
+
+```torvik
+fixed css: str = ".a{color:red}";          // exactly this text
+fixed slot: str = "{{title}}";             // exactly {{title}} — no collapse
+fixed msg: str = fmt("Hi {name}");         // fmt interpolates: Hi Odin
+echo!(slot);                                // prints {{title}} — the variable's
+                                            // contents are never re-scanned
+```
+
+The last line shows the flip side: interpolation happens at **compile time on
+literals**, never at run time on values — printing a variable that happens to contain
+braces prints them exactly as they are.
 
 ---
 
@@ -349,6 +370,50 @@ df safe_div(a: i64, b: i64) -> result<i64> {
 
 ---
 
+## Concurrency: Ravens and Bridges
+
+Torvik runs work across threads with **ravens** (tasks) and **bridges** (channels), built on one safety rule: tasks share no mutable state. Values are copied as they cross a thread boundary, so the reference-counting runtime stays lock-free and data races aren't expressible.
+
+`raven` spawns a `df` function on its own OS thread — fire-and-forget, or bind a `task<T>` handle and collect the result with `join`:
+
+```tv
+df fetch(url: str) -> str { return get(url); }
+
+df main() -> void {
+    raven log("started");                 // fire-and-forget
+    set h: task<str> = raven fetch(u);    // handle
+    fixed page: str = join(h);            // blocks, takes the result
+}
+```
+
+Arguments **deep-copy at the spawn**, so a task owns its own copy of everything it receives. A spawned function must be **self-contained** — it (and everything it calls) may not touch globals — because even reading a global's refcount from two threads would race; the compiler enforces this and names the offending function and global. A panic in a task stops the whole process immediately, never silently.
+
+A `bridge<T>` is a typed, buffered channel between tasks. Values **deep-copy on send**; `bridge_close` ends the stream; and `try_recv` returns a `result<T>` that goes `err` once the bridge is closed and drained — the clean way to end a worker loop:
+
+```tv
+df produce(ch: bridge<i64>, n: i64) -> void {
+    set i: i64 = 0;
+    whilst i < n { send(ch, i); i += 1; }
+    bridge_close(ch);
+}
+
+df main() -> void {
+    set ch: bridge<i64> = bridge_new(4);
+    raven produce(ch, 10);
+    set sum: i64 = 0;
+    whilst true {
+        set r: result<i64> = try_recv(ch);
+        check is_err(r) { break; }
+        sum += unwrap(r);
+    }
+    echo!("sum: {sum}");
+}
+```
+
+A bridge is the one object tasks share (passed into a task by reference, protected by its own lock); every other value is copied. Both carry the scalar types, `str`, `i128`/`u128`, and `aett` values. See [docs/GUIDE.md](https://github.com/torvik-lang/torvik/blob/main/docs/GUIDE.md) for the full chapter.
+
+---
+
 ## Compile Warnings
 
 The compiler warns (never fails) on legal-but-suspicious code: **unused variables** (prefix a name with `_` to opt out), **unreachable code**, and **deprecated builtins**, each with the same line-and-caret display as errors. Suppress with `torvc --no-warn` (or `-q`), or per file with directives at the top — `!@NO_WARN;` for everything, `!@ALLOW[unused_variable];` for one category (stackable). A typo'd directive is a clean compile error, not a silent no-op.
@@ -362,6 +427,7 @@ Torvik uses **automatic reference counting (ARC)**. There's no garbage collector
 - **Leak-free for supported patterns.** Ordinary code that builds and discards strings and collections releases its memory deterministically.
 - **Clean out-of-memory behavior.** If an allocation can't be satisfied, the program panics cleanly rather than corrupting state.
 - **No reference cycles.** Reference counting can't reclaim cycles, but Torvik currently has no construct that can create one.
+- **Lock-free across threads.** Concurrency copies values as they cross thread boundaries, so refcounts never need atomics — the sole exception is a bridge's own refcount, since a bridge is deliberately shared.
 
 ---
 

@@ -2,7 +2,27 @@
 
 This page outlines the current development direction for Torvik.
 
-## v1.3.0 (Current — Stable)
+## v1.4.0 (Current — Stable)
+
+- **Optional (`^`) and variadic (`*`) parameters** — mark a trailing parameter `^` to let
+  callers omit it (it takes a type-appropriate zero), or `*` to gather the remaining
+  arguments into a `list<T>`. They combine in the order required → optional → variadic, and
+  arity errors are clean located ranges.
+- **Comprehensive argument type-checking** — a definite mismatch between an argument and its
+  parameter (string vs number, container vs scalar, `f64` vs integer, str-list vs raw-list)
+  is a clean located error instead of silent garbage.
+- **Boolean chaining is limit-free** — `&&` / `||` work as values bound to a variable, chain
+  any number of operands, and a boolean-returning builtin or user function can be compared to
+  `true` / `false` directly.
+- **`std::net`** — an opt-in HTTP layer (`apply std::net;`) with request parsing, MIME types,
+  and binary-safe file serving over transport primitives that dead-strip out when unused.
+  Powers Vefna's `vefna serve`.
+- **`chr(code)` and `fs_size(path)` builtins**; **standard library v1.3.0**.
+- **`rune` decoupled** into its own repository, versioned independently.
+- Fixes: exhaustive `when` flow-checker false positive; boolean-literal argument IR; `bool`
+  user-function return storage; single-character function-name resolution under `apply std`.
+
+## v1.3.0 (Stable)
 
 The concurrency release.
 
@@ -97,4 +117,4 @@ The roadmap is living and will evolve based on community input and development p
 - Find out how to [Contribute](Contributing) to Torvik.
 - Have any questions? See our [FAQ](FAQ).
 
-**Last updated:** July 2026 (v1.3.0)
+**Last updated:** July 2026 (v1.4.0)

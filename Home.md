@@ -18,6 +18,8 @@ Torvik is a statically-typed, compiled language that produces native binaries wi
 
 - Automatic reference counting for deterministic memory management
 - Concurrency without data races — `raven` tasks and typed `bridge` channels
+- Optional (`^`) and variadic (`*`) function parameters, with call-site type checking
+- Networking, opt-in — `apply std::net;` for a small HTTP layer with binary-safe file serving
 - Self-hosting compiler and tools (written in Torvik itself)
 - Clean, Norse-inspired syntax (`df`, `check`, `whilst`, `guard`, `rune`, etc.)
 - Strong focus on usability and performance

@@ -2,7 +2,7 @@
 
 This guide covers everything implemented in **Torvik v1.4**. For planned features, see the [Roadmap](Roadmap).
 
-Torvik is a self-hosting, compiled, general-purpose language with a Norse-inspired keyword set. It compiles to native binaries through LLVM (emitting LLVM IR that is linked with `clang`), so there's no virtual machine and no garbage collector. It runs on **Linux and Windows** (both x86-64). macOS is not yet supported (official builds are planned for v1.2.0).
+Torvik is a self-hosting, compiled, general-purpose language with a Norse-inspired keyword set. It compiles to native binaries through LLVM (emitting LLVM IR that is linked with `clang`), so there's no virtual machine and no garbage collector. It runs on **Linux and Windows** (both x86-64). macOS is not yet supported.
 
 ## Table of Contents
 

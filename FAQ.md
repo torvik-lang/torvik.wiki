@@ -51,7 +51,7 @@ Absolutely! See the **[Contributing](Contributing)** page.
 Check the **[Roadmap](Roadmap)** page for planned features and timelines.
 
 **What's coming next?**
-v1.3.0 brought concurrency — `raven` tasks and typed `bridge` channels — alongside a variadic `str_concat` and a standard-library expansion (v1.2.0, including the new `std::convert` module). Earlier, v1.2.0 added `aett` + `when` pattern matching, a compile-time warnings system, Result types, and the independently versioned standard library. Official macOS support follows once real Apple hardware is available for credible testing.
+v1.4.0 added optional (`^`) and variadic (`*`) function parameters with call-site type checking, made boolean `&&`/`||` chaining limit-free (usable as values, comparable to `true`/`false`), and introduced `std::net` — an opt-in HTTP layer with binary-safe file serving — plus the `chr` and `fs_size` builtins; `rune` moved to its own repository and versions independently. Before that, v1.3.0 brought concurrency (`raven` tasks and typed `bridge` channels), and v1.2.0 added `aett` + `when` pattern matching, a warnings system, and Result types. Official macOS support follows once real Apple hardware is available for credible testing.
 
 **Does Torvik have concurrency?**
 Yes, as of v1.3.0. You spawn a `df` function on its own thread with `raven` (fire-and-forget, or bind a `task<T>` handle and collect the result with `join`), and you pass values between tasks over typed `bridge<T>` channels (`bridge_new` / `send` / `recv` / `try_recv` / `bridge_close`). The design is safe by construction: values are deep-copied as they cross a thread boundary, so tasks share no mutable state and data races aren't expressible. See the [Language Guide](Language-Guide) for the full chapter.
@@ -74,5 +74,5 @@ Use [GitHub Discussions](https://github.com/torvik-lang/torvik/discussions), ope
 
 ---
 
-**Last updated:** July 2026 (v1.3.0)
+**Last updated:** July 2026 (v1.4.0)
 This FAQ will grow as more people use Torvik. Feel free to suggest new questions!

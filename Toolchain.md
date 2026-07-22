@@ -45,6 +45,8 @@ torvc hello.tv -o hello.exe
 
 **rune** is the best way to work on real projects. It handles project creation, building, running, and keeping Torvik up to date.
 
+> Since v1.4.0, `rune` lives in its own repository ([torvik-lang/rune](https://github.com/torvik-lang/rune)) and versions independently. It still installs alongside `torvc` and manages Torvik exactly as before; `rune version` reports its version and the language/std versions.
+
 ### Creating a project
 
 ```bash
@@ -77,6 +79,7 @@ torvik = "1.1.0"
 | `rune clean` | Remove build artifacts |
 | `rune list` | Show project information |
 | `rune update` | Update the Torvik toolchain (see below) |
+| `rune self-update` | Update just `rune` itself, from its own repo |
 | `rune version` | Show versions |
 | `rune uninstall` | Remove Torvik completely |
 | `rune help` | Display all commands / the help section |
@@ -91,9 +94,12 @@ rune update          # update to the latest release
 rune update v1.1.1   # pin an exact release
 rune update v1.1     # newest 1.1.x
 rune update v1       # newest 1.x
+rune self-update     # update just rune, not the toolchain
 ```
 
 A bare `rune update` first checks whether you're already on the latest release. If the latest is a new **major** version, it warns about possible breaking changes and asks you to confirm. `--yes` skips the prompt; `--force` reinstalls even if you're already current. A pinned version that doesn't exist fails cleanly without touching your current install.
+
+Since v1.4.0, `rune` and Torvik live in separate repositories, so `rune update` checks each independently and updates whichever has moved. Use `rune self-update` to update only `rune`.
 
 ### Uninstalling
 

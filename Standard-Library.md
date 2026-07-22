@@ -16,6 +16,7 @@ Torvik provides two layers of built-in functionality:
 - `substr(s, start, end)` — substring
 - `char_at(s, i)` — the character at `i` as a 1-character string
 - `byte_at(s, i)` — the raw byte value at `i`
+- `chr(code)` — the 1-character string for a byte code, inverse of `byte_at` (new in Torvik v1.4.0)
 - `trim(s)`, `triml(s)`, `trimr(s)`
 - `upper(s)`, `lower(s)` — case conversion (also usable as weave stages: `s ~> upper`)
 - `replace(s, old, new)`
@@ -69,7 +70,7 @@ Explicit error handling: `ok(value)`, `err(msg)` / `err(code, msg)` construct; `
 ### Files & System
 
 - `readfile(path)`, `writefile(path, content)`, `appendline(path, line)`
-- `fs_exists(path)`, `fs_mkdir(path)`, `fs_remove(path)`
+- `fs_exists(path)`, `fs_mkdir(path)`, `fs_remove(path)`, `fs_size(path)` (bytes, new in Torvik v1.4.0)
 - `exit(code)`, `sys_run(cmd)`
 - `args()`, `args_get(i)`
 - `sleep(ms)`, `clear_screen()`
@@ -100,9 +101,10 @@ apply std::strings;
 apply std::list;
 apply std::path;
 apply std::convert;
+apply std::net;
 ```
 
-The standard library has its own version, independent of the compiler (shown by `torvc --version` and `rune version`). A project can require a minimum with `std = "1.2.0"` in `torvik.rune` — a too-old installation is a clean build error pointing at `rune update`.
+The standard library has its own version, independent of the compiler (shown by `torvc --version` and `rune version`). A project can require a minimum with `std = "1.2.0"` in `torvik.rune` — a too-old installation is a clean build error pointing at `rune update`. Because the library versions separately, a future breaking change can be gated behind a new *major* library version that you opt into deliberately (e.g. `std = "2.0.0"`); a compiler upgrade never pulls it in automatically. A feature marked "new in Torvik v1.4.0" was simply *added* in that release — it doesn't imply a "std 1.4".
 
 ### Modules
 
@@ -111,6 +113,7 @@ The standard library has its own version, independent of the compiler (shown by 
 - **`std::list`**: `range(start, stop)`, `sum(xs)`, `list_max(xs)`, `list_min(xs)`, `sort(xs)`, `sort_str(xs)`, `reverse_list(xs)`, `index_of(xs, v)`, `index_of_str(xs, s)`, `contains_int`, `contains_str_in`, `count_int`, `unique`, `take`, `drop`, `mean`
 - **`std::path`**: `path_base`, `path_dir`, `path_ext`, `path_join` (both `/` and `\` recognized on input)
 - **`std::convert`**: `to_hex`, `to_bin`, `from_hex`, `to_int` (base conversions and safe parsing; parsers return `result<i64>`)
+- **`std::net`** (new in Torvik v1.4.0): a minimal HTTP layer — `net_listen`, `net_accept`, `net_recv`, `net_send`, `net_send_file` (binary-safe), `net_close` (transport, provided by the compiler/runtime and dead-stripped when unused), plus `http_method`, `http_path`, `url_decode`, `path_is_safe`, `mime_type`, `send_text`, `send_file_response`, `send_status`. Enough to serve a static site or a small localhost API; powers Vefna's `vefna serve`.
 
 ---
 

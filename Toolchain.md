@@ -45,6 +45,10 @@ torvc hello.tv -o hello.exe
 
 **rune** is the best way to work on real projects. It handles project creation, building, running, and keeping Torvik up to date.
 
+> Since v1.5.0, `torvc file.tv` **runs** a file directly (compile, execute, no binary left behind), and any arguments after it reach the program via `args_get`. `rune run file.tv [args...]` does the same. For systems work, `torvc --bare` produces a freestanding image — see [Forge your first kernel](https://github.com/torvik-lang/torvik/tree/main/examples/kernel).
+
+> Since v1.5.0, `rune update` keeps you on your **current major** and reports a new one rather than installing it (`rune update v2 --yes` opts in; `--silence-major` quiets the notice). The standard library has its own repository and version line, gated the same way with `rune update --std-major`.
+
 > Since v1.4.0, `rune` lives in its own repository ([torvik-lang/rune](https://github.com/torvik-lang/rune)) and versions independently. It still installs alongside `torvc` and manages Torvik exactly as before; `rune version` reports its version and the language/std versions.
 
 ### Creating a project

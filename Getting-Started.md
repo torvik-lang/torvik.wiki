@@ -63,6 +63,22 @@ cd hello_torvik
 rune run
 ```
 
+## Running a single file
+
+The quickest way to try something is to let `torvc` run it — compile, execute, and
+clean up, with no binary left behind:
+
+```bash
+torvc hello.tv
+```
+
+Anything after the filename is passed to the program, where `args()` and `args_get(i)`
+read it:
+
+```bash
+torvc scan.tv report.csv
+```
+
 ## Compiling a single file
 
 You can also compile individual `.tv` files directly with the compiler:

@@ -2,7 +2,33 @@
 
 This page outlines the current development direction for Torvik.
 
-## v1.4.0 (Current — Stable)
+## v1.5.0 — "The Forge" (Current — Stable)
+
+Systems and OS development. Torvik can now produce a freestanding image that boots on
+bare hardware with no operating system, no C library, and no runtime beneath it.
+Everything here is opt-in and `unsafe`-gated — the safe surface is unchanged.
+
+- **Raw pointers** (`varda<T>`), **fixed arrays** (`[T; N]`, bounds-checked), and
+  **`shape` value structs**, plain and `packed`. A packed shape maps byte-for-byte onto
+  a C struct or a hardware descriptor; `size_of` / `align_of` report compile-time layout.
+- **Volatile MMIO** (`load_vol` / `store_vol`), **inline assembly** (`galdr { "hlt"; }`),
+  and named x86_64 intrinsics (`cli`, `sti`, `hlt`, `outb`/`inb`, …) so register
+  constraints live in the compiler rather than in every kernel.
+- **Freestanding builds** — `torvc --bare`, an allocator hook (`on_alloc` / `on_free`) so
+  heap types work bare, and OS builtins refused at compile time with an error that says
+  what to use instead. The output is decided by the target, not the build host.
+- **A reference kernel and tutorial** in `examples/kernel/` — VGA text, port I/O, a
+  long-mode boot stub, and a linker script.
+- **Float widths `f16`, `f32`, `f128`** alongside `f64`, with true storage layout —
+  `shape Vec3 { x: f32, y: f32, z: f32 }` is twelve bytes.
+- **Hex, binary and underscored integer literals** — `0xB8000`, `0b1010_0110`, `1_000_000`.
+- **Run mode** — `torvc file.tv` and `rune run file.tv` execute a file directly.
+- **`[build]` manifest section** so `rune build` / `rune run` work for a kernel.
+- **Major-version gating** for both the toolchain and the standard library.
+- **The standard library moved to its own repository** with its own version line.
+- **`&&` and `||` now short-circuit** — a correctness fix.
+
+## v1.4.0 (Stable)
 
 - **Optional (`^`) and variadic (`*`) parameters** — mark a trailing parameter `^` to let
   callers omit it (it takes a type-appropriate zero), or `*` to gather the remaining
@@ -117,4 +143,4 @@ The roadmap is living and will evolve based on community input and development p
 - Find out how to [Contribute](Contributing) to Torvik.
 - Have any questions? See our [FAQ](FAQ).
 
-**Last updated:** July 2026 (v1.4.0)
+**Last updated:** July 2026 (v1.5.0)

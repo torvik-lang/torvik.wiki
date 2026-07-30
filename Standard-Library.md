@@ -104,7 +104,9 @@ apply std::convert;
 apply std::net;
 ```
 
-The standard library has its own version, independent of the compiler (shown by `torvc --version` and `rune version`). A project can require a minimum with `std = "1.2.0"` in `torvik.rune` — a too-old installation is a clean build error pointing at `rune update`. Because the library versions separately, a future breaking change can be gated behind a new *major* library version that you opt into deliberately (e.g. `std = "2.0.0"`); a compiler upgrade never pulls it in automatically. A feature marked "new in Torvik v1.4.0" was simply *added* in that release — it doesn't imply a "std 1.4".
+**As of Torvik v1.5.0 the standard library lives in [its own repository](https://github.com/torvik-lang/std)**, with the full reference in its `docs/STDLIB.md`. It still ships with the toolchain and `rune update` keeps it current — the move means it can version, and make breaking changes, independently of the compiler.
+
+The standard library has its own version, independent of the compiler (shown by `torvc --version` and `rune version`). A project can require a minimum with `std = "1.2.0"` in `torvik.rune` — a too-old installation is a clean build error pointing at `rune update`. Because the library versions separately, a future breaking change can be gated behind a new *major* library version that you opt into deliberately (e.g. `std = "2.0.0"`); a compiler upgrade never pulls it in automatically — `rune update --std-major --yes` is how you opt in, and it writes the pin into your manifest for you. A feature marked "new in Torvik v1.4.0" was simply *added* in that release — it doesn't imply a "std 1.4".
 
 ### Modules
 

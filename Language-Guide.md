@@ -1,6 +1,6 @@
-# Torvik Language Guide (v1.4)
+# Torvik Language Guide (v1.5)
 
-This guide covers everything implemented in **Torvik v1.4**. For planned features, see the [Roadmap](Roadmap).
+This guide covers everything implemented in **Torvik v1.5**. For planned features, see the [Roadmap](Roadmap).
 
 Torvik is a self-hosting, compiled, general-purpose language with a Norse-inspired keyword set. It compiles to native binaries through LLVM (emitting LLVM IR that is linked with `clang`), so there's no virtual machine and no garbage collector. It runs on **Linux and Windows** (both x86-64). macOS is not yet supported.
 
@@ -102,7 +102,7 @@ Character literals like `'A'` are one-character strings.
 
 - **Arithmetic:** `+ - * / %`
 - **Comparison:** `== != < > <= >=`
-- **Logical:** `&& || !` — short-circuiting, and (since v1.4.0) usable as values: bind `fixed ok: bool = a && b;`, chain any number of operands, and compare a boolean-returning call to a literal (`contains(s, "x") == false`).
+- **Logical:** `&& || !` — **short-circuiting since v1.5.0** (they previously evaluated both sides, so a guard like `i < len(xs) && xs[i] == 1` could read out of bounds), and usable as values: bind `fixed ok: bool = a && b;`, chain any number of operands, and compare a boolean-returning call to a literal (`contains(s, "x") == false`).
 - **Bitwise:** `& | ^ ~ << >>`
 - **Compound assignment:** `+= -= *= /= %=`
 

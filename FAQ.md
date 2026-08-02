@@ -74,7 +74,7 @@ Use [GitHub Discussions](https://github.com/torvik-lang/torvik/discussions), ope
 
 ---
 
-**Last updated:** July 2026 (v1.5.0)
+**Last updated:** August 2026 (v1.5.1)
 This FAQ will grow as more people use Torvik. Feel free to suggest new questions!
 
 ## How long is a version supported?
@@ -93,4 +93,4 @@ a decision you make rather than one made for you.
 
 Full policy: [SUPPORT.md](https://github.com/torvik-lang/torvik/blob/main/SUPPORT.md)
 
-**Last updated:** July 2026 (v1.5.0)
+**Last updated:** August 2026 (v1.5.1)

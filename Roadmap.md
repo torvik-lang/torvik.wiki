@@ -2,7 +2,10 @@
 
 This page outlines the current development direction for Torvik.
 
-## v1.5.0 — "The Forge" (Current — Stable)
+## v1.5.1 — "The Forge" (Current — Stable)
+
+*v1.5.1 is a patch on v1.5.0: three freestanding (`--bare`) link failures, no
+feature changes. See the [changelog](https://github.com/torvik-lang/torvik/blob/main/CHANGELOG.md).*
 
 Systems and OS development. Torvik can now produce a freestanding image that boots on
 bare hardware with no operating system, no C library, and no runtime beneath it.
@@ -143,4 +146,4 @@ The roadmap is living and will evolve based on community input and development p
 - Find out how to [Contribute](Contributing) to Torvik.
 - Have any questions? See our [FAQ](FAQ).
 
-**Last updated:** July 2026 (v1.5.0)
+**Last updated:** August 2026 (v1.5.1)
